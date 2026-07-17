@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mingshan Sun — Robotic Manipulation & 3D Vision</title>
+<meta name="description" content="Mingshan Sun — Research Scientist at CVTE. Working on robotic manipulation, 6DoF pose estimation, 3D vision, and world models." />
+<meta name="author" content="Mingshan Sun" />
+
+<link rel="icon" type="image/jpeg" href="sun.jpg" />
+<link rel="apple-touch-icon" href="sun.jpg" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
+
+<style>
+  /* ===========================================================
+     Design tokens
+     =========================================================== */
+  :root {
+    --ink:        #14213d;   /* primary text / headings */
+    --ink-soft:   #3b4252;   /* secondary text */
+    --muted:      #6b7280;   /* tertiary text */
+    --line:       #e6e8ee;   /* hairlines */
+    --bg:         #ffffff;
+    --bg-soft:    #f7f8fb;   /* section tint */
+    --bg-card:    #ffffff;
+    --accent:     #1d4ed8;   /* academic blue */
+    --accent-soft:#eef2ff;
+    --accent-deep:#1e3a8a;
+    --gold:       #b45309;
+    --radius:     14px;
+    --shadow-sm:  0 1px 2px rgba(20,33,61,.05), 0 1px 3px rgba(20,33,61,.04);
+    --shadow-md:  0 6px 24px rgba(20,33,61,.07);
+    --maxw:       1000px;
+    --ease:       cubic-bezier(.4,0,.2,1);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+  body {
+    margin: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink-soft);
+    background: var(--bg);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-size: 16.5px;
+  }
+
+  a { color: var(--accent); text-decoration: none; transition: color .2s var(--ease); }
+  a:hover { color: var(--accent-deep); text-decoration: underline; }
+
+  h1, h2, h3, h4 { color: var(--ink); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+
+  /* ===========================================================
+     Layout helpers
+     =========================================================== */
+  .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  section { padding: 36px 0; border-top: 1px solid var(--line); }
+  section:first-of-type { border-top: none; }
+
+  .section-head { margin-bottom: 36px; }
+  .section-head h2 {
+    font-size: 1.6rem;
+    margin: 0 0 6px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-head h2::before {
+    content: ""; width: 5px; height: 22px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-deep));
+  }
+  .section-head .sub { color: var(--muted); font-size: .96rem; margin: 0; }
+
+  /* ===========================================================
+     Top navigation
+     =========================================================== */
+  header.nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,.82);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 62px;
+  }
+  .brand {
+    font-weight: 800; color: var(--ink); font-size: 1.06rem; letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .brand .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+  .brand:hover { text-decoration: none; }
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-links a {
+    color: var(--ink-soft); font-weight: 500; font-size: .92rem;
+    padding: 8px 12px; border-radius: 8px;
+  }
+  .nav-links a:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+  .nav-links a.active { color: var(--accent); background: var(--accent-soft); }
+  .nav-links .ghost { display: none; }
+
+  .menu-btn {
+    display: none; background: none; border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  .menu-btn span { display: block; width: 20px; height: 2px; background: var(--ink); margin: 4px 0; }
+
+  /* ===========================================================
+     Hero
+     =========================================================== */
+  .hero { padding: 38px 0 34px; border-top: none; }
+  .hero-grid {
+    display: grid; grid-template-columns: 230px 1fr; gap: 44px; align-items: stretch;
+  }
+  .avatar-wrap { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100%; }
+  .avatar {
+    width: 210px; height: 210px; border-radius: 26px;
+    background: linear-gradient(135deg, #1e3a8a, #1d4ed8 55%, #3b82f6);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 4.4rem; font-weight: 800; letter-spacing: .02em;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar-cap {
+    margin-top: 12px; text-align: center; color: var(--muted);
+    font-size: .82rem; line-height: 1.4;
+  }
+  .quick-links.vert { flex-direction: column; flex-wrap: nowrap; width: 210px; gap: 8px; margin-top: 0; }
+  .quick-links.vert .btn { width: 100%; justify-content: center; padding: 7px 12px; font-size: .82rem; }
+
+  .hero h1 {
+    font-size: 2.7rem; margin: 0 0 6px; font-weight: 800;
+  }
+  .hero .name-zh { color: var(--muted); font-weight: 500; font-size: 1.15rem; }
+  .hero .role {
+    font-family: "Lora", Georgia, serif; font-style: italic;
+    color: var(--accent-deep); font-size: 1.2rem; margin: 14px 0 0;
+  }
+  .hero .affil { color: var(--ink-soft); margin: 4px 0 0; font-size: 1rem; }
+  .hero .bio { margin: 18px 0 0; max-width: 62ch; color: var(--ink-soft); }
+
+  .contact-row {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px;
+    background: var(--bg-soft); border: 1px solid var(--line);
+    color: var(--ink-soft); font-size: .9rem; font-weight: 500;
+    transition: all .2s var(--ease);
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; transform: translateY(-1px); }
+  .chip svg { width: 15px; height: 15px; flex: none; }
+
+  .quick-links { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: .9rem;
+    transition: all .2s var(--ease);
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-deep); color: #fff; text-decoration: none; transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .btn-outline { border: 1px solid var(--line); color: var(--ink); background: #fff; }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+  /* ===========================================================
+     News
+     =========================================================== */
+  .news-list { list-style: none; margin: 0; padding: 0; }
+  .news-list li {
+    position: relative; padding: 6px 0 6px 96px; border-bottom: 1px dashed var(--line);
+  }
+  .news-list li:last-child { border-bottom: none; }
+  .news-list .tag {
+    position: absolute; left: 0; top: 8px;
+    font-family: "Lora", Georgia, serif; font-style: italic;
+    color: var(--accent); font-size: .9rem; font-weight: 500;
+  }
+  .badge {
+    display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .03em;
+    padding: 2px 8px; border-radius: 6px; text-transform: uppercase;
+    background: var(--accent-soft); color: var(--accent-deep); margin-left: 6px;
+    vertical-align: middle;
+  }
+  .badge.gold { background: #fef3c7; color: var(--gold); }
+  .badge.green { background: #dcfce7; color: #15803d; }
+
+  /* ===========================================================
+     Research interests cards
+     =========================================================== */
+  .cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 11px;
+    padding: 13px 11px; transition: all .25s var(--ease); box-shadow: var(--shadow-sm);
+    text-align: center;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: #cdd5e6; }
+  .card .ic {
+    width: 30px; height: 30px; border-radius: 8px; background: var(--accent-soft);
+    display: flex; align-items: center; justify-content: center; color: var(--accent); margin: 0 auto 7px;
+  }
+  .card .ic svg { width: 17px; height: 17px; }
+  .card h3 { font-size: .86rem; margin: 0 0 5px; line-height: 1.3; }
+  .card h3 .phd { font-size: .56rem; font-weight: 700; letter-spacing: .03em; vertical-align: 2px; margin-left: 4px; padding: 1px 4px; border-radius: 4px; background: var(--accent-soft); color: var(--accent-deep); text-transform: uppercase; }
+  .card p { margin: 0; font-size: .76rem; color: var(--muted); line-height: 1.45; }
+
+  /* ===========================================================
+     Publications (yanchaoyang-style)
+     =========================================================== */
+  .pub-note { color: var(--muted); font-size: .9rem; margin: -18px 0 26px; }
+  .pub-note b { color: var(--ink-soft); }
+
+  .pub {
+    display: grid; grid-template-columns: 190px 1fr; gap: 26px;
+    padding: 22px 0; border-bottom: 1px solid var(--line); align-items: start;
+  }
+  .pub:first-of-type { padding-top: 6px; }
+  .pub:last-of-type { border-bottom: none; }
+  .pub-img {
+    position: relative; width: 100%; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--line);
+    background: linear-gradient(135deg,#1e3a8a,#1d4ed8 60%,#3b82f6);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,.95); font-weight: 800; font-size: 1.05rem; letter-spacing:.04em;
+    box-shadow: var(--shadow-sm);
+  }
+  .pub-img img { position:absolute; inset:0; width:100%; height:100%; object-fit: contain; background:#fff; display:block; }
+  .pub-meta { display:flex; align-items:center; gap:8px; margin-bottom: 9px; }
+  .venue-badge {
+    display: inline-block; font-weight: 700; color: var(--accent-deep);
+    background: var(--accent-soft); padding: 3px 11px; border-radius: 999px; font-size: .82rem;
+  }
+  .pub .body h3 {
+    font-size: 1.1rem; margin: 0 0 7px; font-weight: 600; line-height: 1.4;
+  }
+  .pub .body h3 a { color: var(--ink); }
+  .pub .body h3 a:hover { color: var(--accent); }
+  .pub .authors { font-size: .94rem; color: var(--ink-soft); margin: 0 0 10px; }
+  .pub .authors .me { font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  .pub .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .plink {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: .82rem; font-weight: 600; padding: 4px 11px; border-radius: 7px;
+    border: 1px solid var(--line); color: var(--ink-soft); background: #fff;
+    transition: all .18s var(--ease);
+  }
+  .plink:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); text-decoration: none; }
+  .plink svg { width: 13px; height: 13px; }
+  .pub-flag {
+    display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 7px; border-radius: 5px; text-transform: uppercase; margin-left: 8px; vertical-align: 2px;
+  }
+  .pub-flag.first { background: #fef3c7; color: var(--gold); }
+  .pub-flag.corresp { background: #ede9fe; color: #6d28d9; }
+
+  /* ===========================================================
+     Projects
+     =========================================================== */
+  .proj {
+    display: grid; grid-template-columns: 1fr; gap: 14px;
+  }
+  .proj-item {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px 24px; box-shadow: var(--shadow-sm); transition: all .25s var(--ease);
+  }
+  .proj-item:hover { box-shadow: var(--shadow-md); border-color: #cdd5e6; }
+  .proj-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .proj-head h3 { font-size: 1.08rem; margin: 0; }
+  .proj-head .date { color: var(--muted); font-size: .85rem; font-family: "Lora", Georgia, serif; font-style: italic; white-space: nowrap; }
+  .proj-item.lead { border-left: 3px solid var(--accent); }
+  .proj-tag {
+    display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .03em;
+    padding: 2px 8px; border-radius: 5px; text-transform: uppercase;
+    background: var(--accent-soft); color: var(--accent-deep); margin-left: 8px; vertical-align: 2px;
+  }
+  .proj-item ul { margin: 12px 0 0; padding-left: 18px; }
+  .proj-item li { margin: 5px 0; font-size: .94rem; }
+  .proj-item li b { color: var(--ink); }
+
+  /* ===========================================================
+     Timeline (experience + education)
+     =========================================================== */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px;
+    background: var(--line);
+  }
+  .tl-item { position: relative; padding-bottom: 30px; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-item::before {
+    content: ""; position: absolute; left: -28px; top: 6px; width: 14px; height: 14px;
+    border-radius: 50%; background: #fff; border: 3px solid var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .tl-item .tl-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .tl-item h3 { font-size: 1.05rem; margin: 0; }
+  .tl-item .org { color: var(--accent-deep); font-weight: 600; font-size: .92rem; }
+  .tl-item .when { color: var(--muted); font-size: .84rem; font-family: "Lora", Georgia, serif; font-style: italic; }
+  .tl-item p { margin: 6px 0 0; font-size: .92rem; color: var(--muted); }
+  .gpa { color: var(--accent); font-weight: 600; }
+
+  /* ===========================================================
+     Footer
+     =========================================================== */
+  footer {
+    background: var(--bg-soft); border-top: 1px solid var(--line);
+    padding: 34px 0; text-align: center; color: var(--muted); font-size: .88rem;
+  }
+  footer .links { display: flex; gap: 18px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
+  footer a { color: var(--ink-soft); font-weight: 500; }
+
+  /* ===========================================================
+     Responsive
+     =========================================================== */
+  @media (max-width: 860px) {
+    .cards { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .nav-links { display: none; position: absolute; top: 62px; left: 0; right: 0;
+      flex-direction: column; gap: 0; background: #fff; border-bottom: 1px solid var(--line);
+      padding: 8px 16px 14px; box-shadow: var(--shadow-md); }
+    .nav-links.open { display: flex; }
+    .nav-links a { width: 100%; }
+    .menu-btn { display: inline-block; }
+
+    .hero-grid { grid-template-columns: 1fr; gap: 26px; }
+    .avatar { width: 150px; height: 150px; font-size: 3.2rem; border-radius: 22px; }
+    .hero h1 { font-size: 2.1rem; }
+
+    section { padding: 28px 0; }
+    .cards { grid-template-columns: repeat(2, 1fr); }
+
+    .pub { grid-template-columns: 1fr; gap: 14px; }
+    .pub-img { max-width: 340px; }
+  }
+
+  /* fade-in on scroll */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================== NAV ============================== -->
+<header class="nav">
+  <div class="container nav-inner">
+    <a href="#top" class="brand"><span class="dot"></span> Mingshan Sun</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#research">Research</a>
+      <a href="#publications">Publications</a>
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="mailto:mingshine.sun@gmail.com" class="ghost">Email</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============================== HERO ============================== -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="avatar-wrap">
+      <div class="avatar"><img src="me.jpg" alt="Mingshan Sun" /></div>
+      <div class="quick-links vert">
+        <a class="btn btn-outline" href="mailto:mingshine.sun@gmail.com">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+          Email</a>
+        <a class="btn btn-outline" href="https://scholar.google.com/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 24a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm0-24L0 9.5l4.84 3.36L12 7.6l7.16 5.26L24 9.5z"/></svg>
+          Google Scholar</a>
+        <a class="btn btn-primary" href="#publications">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          View Publications</a>
+        <a class="btn btn-outline" href="https://smscvte.github.io/assembly-demo/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Watch Demos</a>
+      </div>
+    </div>
+
+    <div class="hero-text">
+      <h1>Mingshan Sun <span class="name-zh">孙明珊</span></h1>
+      <p class="role">Robotic Manipulation and 3D Vision</p>
+      <p class="bio">
+        I am a researcher at <strong>CVTE</strong> focusing on robotic
+        manipulation and 3D vision. Previously, I worked as a researcher at <strong>SenseTime</strong> from 2020 to 2023.
+        I obtained my Master's degree from the <strong>Harbin Institute of Technology</strong> in 2020 and my Bachelor's
+        degree from <strong>Guangxi University</strong> in 2017.
+      </p>
+      <p class="bio">
+        I have extensive experience in robotic manipulation, object- and category-level 6DoF pose estimation,
+        BEV-based 3D detection, and self-supervised pre-training, with publications in <em>IJCAI</em> (co-first author),
+        <em>IEEE TMM</em>, <em>IEEE TCSVT</em>, <em>AISTATS</em> (first author), <em>ECAI</em> (corresponding author)
+        and <em>BMVC</em>. 
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RESEARCH ============================== -->
+<section id="research">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Research Interests</h2>
+    </div>
+    <div class="cards">
+      <div class="card reveal">
+        <div class="ch"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M9 8h6M5 22V10a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12M5 16h14M9 19h6"/></svg></div><h3>Robotic Manipulation</h3></div>
+        <p>Imitation learning, visual–tactile fusion, sim-to-real, force-aware insertion.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ch"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></div><h3>6DoF Pose Estimation</h3></div>
+        <p>Object &amp; category-level pose, CAD-prompted zero-shot, noise-robust.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ch"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3zM3 9h18M9 21V9"/></svg></div><h3>3D Spatial Intelligence</h3></div>
+        <p>BEV segmentation &amp; 3D detection, scene layout, 4D annotation.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ch"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></div><h3>Self-Supervised Learning</h3></div>
+        <p>Transformer pre-training for detection with minimal labels.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ch"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div><h3>World Models <span class="phd">PhD</span></h3></div>
+        <p>Physics-grounded prediction, OOD generalization.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ch"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 4 4-4 4-4-4 4-4zM3 12l4-4 4 4-4 4-4-4zM12 21l4-4-4-4-4 4 4 4zM21 12l-4 4-4-4 4-4 4 4z"/></svg></div><h3>VLA Models <span class="phd">PhD</span></h3></div>
+        <p>Vision-Language-Action &amp; vision-physical learning.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PUBLICATIONS ============================== -->
+<section id="publications" style="background:var(--bg-soft)">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Publications</h2>
+    </div>
+
+    <!-- Pub 1 -->
+    <div class="pub reveal">
+      <div class="pub-img">SeqPose<img src="assets/seqpose.png" alt="SeqPose" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src='assets/seqpose.jpg'}" /></div>
+      <div class="body">
+        <div class="pub-meta"><span class="venue-badge">IJCAI 2025</span></div>
+        <h3>SeqPose: An End-to-End Framework to Unify Single-Frame and Video-Based RGB Category-Level Pose Estimation<span class="pub-flag first">co-first</span></h3>
+        <p class="authors">Yuzhu Ji*, <span class="me">Mingshan Sun*</span>, Jianyang Shi, et al.</p>
+        <div class="links">
+          <a class="plink" href="https://scholar.google.com/scholar?q=SeqPose+End-to-End+Single-Frame+Video+Category-Level+Pose+Estimation" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pub 2 -->
+    <div class="pub reveal">
+      <div class="pub-img">Geo6D<img src="assets/geo6d.png" alt="Geo6D" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src='assets/geo6d.jpg'}" /></div>
+      <div class="body">
+        <div class="pub-meta"><span class="venue-badge">IEEE TMM 2025</span></div>
+        <h3>Geo6D: Geometric-Constraints-Guided Direct Object 6D Pose Estimation Network</h3>
+        <p class="authors">Jianqiu Chen, <span class="me">Mingshan Sun</span>, Ye Zheng, et al.</p>
+        <div class="links">
+          <a class="plink" href="https://scholar.google.com/scholar?q=Geo6D+Geometric-Constraints-Guided+Direct+Object+6D+Pose+Estimation" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pub 3 -->
+    <div class="pub reveal">
+      <div class="pub-img">ZeroPose<img src="assets/zeropose.png" alt="ZeroPose" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src='assets/zeropose.jpg'}" /></div>
+      <div class="body">
+        <div class="pub-meta"><span class="venue-badge">IEEE TCSVT 2024</span></div>
+        <h3>ZeroPose: CAD-Prompted Zero-Shot Object 6D Pose Estimation in Cluttered Scenes</h3>
+        <p class="authors">Jianqiu Chen, Zikun Zhou, <span class="me">Mingshan Sun</span>, et al.</p>
+        <div class="links">
+          <a class="plink" href="https://scholar.google.com/scholar?q=ZeroPose+CAD-Prompted+Zero-Shot+Object+6D+Pose+Estimation+Cluttered+Scenes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pub 4 -->
+    <div class="pub reveal">
+      <div class="pub-img">CPNet<img src="assets/cpnet.png" alt="CPNet" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src='assets/cpnet.jpg'}" /></div>
+      <div class="body">
+        <div class="pub-meta"><span class="venue-badge">ECAI 2024</span></div>
+        <h3>CPNet: 3D Semantic Relation and Geometry Context Prior Network for Multi-Organ Segmentation<span class="pub-flag corresp">corresponding</span></h3>
+        <p class="authors">Yuzhu Ji, <span class="me">Mingshan Sun</span>*, Yiqun Zhang, et al.</p>
+        <div class="links">
+          <a class="plink" href="https://scholar.google.com/scholar?q=CPNet+3D+Semantic+Relation+Geometry+Context+Prior+Multi-Organ+Segmentation" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pub 5 -->
+    <div class="pub reveal">
+      <div class="pub-img">Uni6Dv2<img src="assets/uni6dv2.png" alt="Uni6Dv2" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src='assets/uni6dv2.jpg'}" /></div>
+      <div class="body">
+        <div class="pub-meta"><span class="venue-badge">AISTATS 2023</span></div>
+        <h3>Uni6Dv2: Noise Elimination for 6D Pose Estimation<span class="pub-flag first">first author</span></h3>
+        <p class="authors"><span class="me">Mingshan Sun</span>, Ye Zheng, Tianpeng Bao, et al.</p>
+        <div class="links">
+          <a class="plink" href="https://scholar.google.com/scholar?q=Uni6Dv2+Noise+Elimination+6D+Pose+Estimation" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pub 6 -->
+    <div class="pub reveal">
+      <div class="pub-img">SeqCo-DETR<img src="assets/seqcodetr.png" alt="SeqCo-DETR" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src='assets/seqcodetr.jpg'}" /></div>
+      <div class="body">
+        <div class="pub-meta"><span class="venue-badge">BMVC2023</span></div>
+        <h3>SeqCo-DETR: Sequence Consistency Training for Self-supervised Object Detection with Transformers</h3>
+        <p class="authors">Guoqiang Jin, Fan Yang, <span class="me">Mingshan Sun</span>, et al.</p>
+        <div class="links">
+          <a class="plink" href="https://papers.bmvc2023.org/0111.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pub 7 -->
+    <div class="pub reveal">
+      <div class="pub-img">HCD-Mask<img src="assets/hcdmask.png" alt="HCD-Mask" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src='assets/hcdmask.jpg'}" /></div>
+      <div class="body">
+        <div class="pub-meta"><span class="venue-badge">IEEE ICIT 2022</span></div>
+        <h3>HCD-Mask: A Multi-Task Model for Small Object Detection and Instance Segmentation in High-Resolution UAV Images</h3>
+        <p class="authors">Qun Li, <span class="me">Mingshan Sun</span>, Li Dong, et al.</p>
+        <div class="links">
+          <a class="plink" href="https://scholar.google.com/scholar?q=HCD-Mask+Multi-Task+Small+Object+Detection+Instance+Segmentation+UAV" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pub 8 -->
+    <div class="pub reveal">
+      <div class="pub-img">UAV Det.<img src="assets/uav-multiscale.png" alt="Multi-Scale UAV Detection" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src='assets/uav-multiscale.jpg'}" /></div>
+      <div class="body">
+        <div class="pub-meta"><span class="venue-badge">Neurocomputing 2021</span></div>
+        <h3>An Empirical Study of Multi-Scale Object Detection in High Resolution UAV Images</h3>
+        <p class="authors">Haijun Zhang, <span class="me">Mingshan Sun</span>, Qun Li, et al.</p>
+        <div class="links">
+          <a class="plink" href="https://scholar.google.com/scholar?q=Empirical+Study+Multi-Scale+Object+Detection+High+Resolution+UAV+Images" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pub 9 -->
+    <div class="pub reveal">
+      <div class="pub-img">UAV Study<img src="assets/uav-learning.png" alt="Learning-Based UAV Detection" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src='assets/uav-learning.jpg'}" /></div>
+      <div class="body">
+        <div class="pub-meta"><span class="venue-badge">IEEE INDIN 2019</span></div>
+        <h3>Learning-Based Object Detection in High Resolution UAV Images: An Empirical Study</h3>
+        <p class="authors">Haijun Zhang, <span class="me">Mingshan Sun</span>, Yuzhu Ji, et al.</p>
+        <div class="links">
+          <a class="plink" href="https://scholar.google.com/scholar?q=Learning-Based+Object+Detection+High+Resolution+UAV+Images+Empirical" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================== PROJECTS ============================== -->
+<section id="projects">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Selected Projects</h2>
+    </div>
+    <div class="proj">
+
+      <div class="proj-item lead reveal">
+        <div class="proj-head">
+          <h3>Autonomous Robotic Assembly <span class="proj-tag">Project Lead</span></h3>
+          <span class="date">Oct 2025 – Present</span>
+        </div>
+        <ul>
+          <li>Built a <b>one-demonstration data engine</b> for rapid policy collection.</li>
+          <li>Designed a <b>force-aware insertion algorithm</b> achieving a <b>93% success rate</b>.</li>
+          <li>Designed a <b>visual–tactile fusion module</b> for generalizable object pose estimation.</li>
+          <li>Demo videos: <a href="https://smscvte.github.io/assembly-demo/" target="_blank" rel="noopener">smscvte.github.io/assembly-demo</a></li>
+        </ul>
+      </div>
+
+      <div class="proj-item reveal">
+        <div class="proj-head">
+          <h3>Dynamic Grasping for Tableware Recycling</h3>
+          <span class="date">Dec 2024 – Apr 2025</span>
+        </div>
+        <ul>
+          <li>Implemented <b>6DoF pose estimation</b> of tableware via sim-to-real transfer learning.</li>
+          <li>Generated synthetic training data and built an end-to-end regression algorithm, reaching <b>96% ADD@1cm</b> in real-world deployment.</li>
+        </ul>
+      </div>
+
+      <div class="proj-item lead reveal">
+        <div class="proj-head">
+          <h3>3D Layout Estimation for Classroom Observation <span class="proj-tag">Project Lead</span></h3>
+          <span class="date">Mar 2024 – Sep 2024</span>
+        </div>
+        <ul>
+          <li>Automated camera extrinsic calibration and created 4D annotation for classroom layouts.</li>
+          <li>Estimated irregular layouts with <b>98.6% accuracy</b>, reducing calibration &amp; annotation cost by <b>99%</b>.</li>
+        </ul>
+      </div>
+
+      <div class="proj-item lead reveal">
+        <div class="proj-head">
+          <h3>4D Automatic Annotation for Robotic Navigation <span class="proj-tag">Project Lead</span></h3>
+          <span class="date">Jan 2024 – Jun 2024</span>
+        </div>
+        <ul>
+          <li>Built an automatic annotation &amp; QC workflow based on LiDAR 4D annotation.</li>
+          <li>Achieved <b>95.4% recall</b> for vehicles, pillars, parking spaces, and pedestrians; cut annotation cost by <b>90%</b> for commercial mobile robots.</li>
+        </ul>
+      </div>
+
+      <div class="proj-item reveal">
+        <div class="proj-head">
+          <h3>6D Object Pose Estimation</h3>
+          <span class="date">Jan 2022 – Dec 2022</span>
+        </div>
+        <ul>
+          <li>Proposed a two-stage denoising method, lifting AUC ADD(S) on YCB from <b>88.8% → 91.5%</b>.</li>
+          <li>Residual-transformation pose estimation lifting ACC ADD(S) on LMO from <b>40.6% → 79.7%</b> (new SOTA on academic benchmarks).</li>
+        </ul>
+      </div>
+
+      <div class="proj-item reveal">
+        <div class="proj-head">
+          <h3>Industrial Objects Bin-picking</h3>
+          <span class="date">Aug 2022 – Dec 2022</span>
+        </div>
+        <ul>
+          <li>Depth-augmented sim-to-real transfer &amp; self-supervised scoring; improved Top1 ACC ADD(S)-0.1d from <b>61.2% → 98.6%</b>.</li>
+        </ul>
+      </div>
+
+      <div class="proj-item reveal">
+        <div class="proj-head">
+          <h3>Defect Detection under Rail Scenarios</h3>
+          <span class="date">Jan 2020 – Dec 2021</span>
+        </div>
+        <ul>
+          <li>Detected <b>58 types of catenary defects</b>; improved recall by <b>15–45%</b> via context-aware classification &amp; semi-automatic synthetic data.</li>
+          <li>Received media coverage: <a href="https://www.chinanews.com.cn/cj/2021/12-21/9634481.shtml" target="_blank" rel="noopener">chinanews.com.cn</a></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================== EXPERIENCE ============================== -->
+<section id="experience" style="background:var(--bg-soft)">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Experience &amp; Education</h2>
+    </div>
+
+    <div class="timeline reveal">
+      <div class="tl-item">
+        <div class="tl-head">
+          <h3>Research Scientist <span class="org">· CVTE, Robotics Innovation Dept.</span></h3>
+          <span class="when">May 2023 – Present</span>
+        </div>
+        <p>Embodied AI: end-to-end robotic manipulation with visual–tactile fusion, sim-to-real transfer for object pose estimation, and 2D/3D vision for navigation.</p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-head">
+          <h3>Computer Vision Engineer <span class="org">· SenseTime, SCG R&amp;D</span></h3>
+          <span class="when">Jan 2020 – Apr 2023</span>
+        </div>
+        <p>Industrial 2D/3D vision: 6DoF object pose estimation, defect detection, and self-supervised pre-training for object detection.</p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-head">
+          <h3>M.Sc. in Computer Technology <span class="org">· Harbin Institute of Technology</span></h3>
+          <span class="when">Sep 2017 – Jan 2020</span>
+        </div>
+        <p>Research focused on small object detection from UAV images. <span class="gpa">GPA 3.3 / 4.0</span></p>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-head">
+          <h3>B.Sc. in E-Commerce <span class="org">· Guangxi University</span></h3>
+          <span class="when">Sep 2013 – Jun 2017</span>
+        </div>
+        <p>Research focused on fuzzy clustering and machine learning. <span class="gpa">GPA 3.9 / 5.0</span></p>
+      </div>
+    </div>
+
+    <!-- Patents & Talks -->
+    <div class="reveal" style="margin-top:38px; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+      <div>
+        <h3 style="font-size:1.05rem; margin:0 0 10px;">Selected Patents</h3>
+        <ul style="margin:0; padding-left:18px; font-size:.92rem; color:var(--muted);">
+          <li>Camera parameter estimation method and electronic device <span style="color:var(--ink-soft)">(2025)</span></li>
+          <li>Classroom layout recognition method, device, and electronic equipment <span style="color:var(--ink-soft)">(2025)</span></li>
+          <li>6D pose annotation method, device, equipment &amp; computer-readable medium <span style="color:var(--ink-soft)">(2025)</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-size:1.05rem; margin:0 0 10px;">Talks</h3>
+        <ul style="margin:0; padding-left:18px; font-size:.92rem; color:var(--muted);">
+          <li><strong style="color:var(--ink-soft)">IJCAI 2025</strong> — “SeqPose: an end-to-end framework to unify single-frame and video-based RGB category-level pose estimation.”</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================== FOOTER ============================== -->
+<footer>
+  <div class="links">
+    <a href="mailto:mingshine.sun@gmail.com">Email</a>
+    <a href="https://scholar.google.com/" target="_blank" rel="noopener">Google Scholar</a>
+    <a href="https://smscvte.github.io/assembly-demo/" target="_blank" rel="noopener">Demo</a>
+    <a href="#top">Back to top ↑</a>
+  </div>
+  <div>© <span id="year"></span> Mingshan Sun · Last updated 2025</div>
+</footer>
+
+<script>
+  // Year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Mobile menu toggle
+  const btn = document.getElementById('menuBtn');
+  const links = document.getElementById('navLinks');
+  btn.addEventListener('click', () => links.classList.toggle('open'));
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.classList.remove('open')));
+
+  // Active nav link on scroll
+  const navAnchors = [...links.querySelectorAll('a')].filter(a => a.getAttribute('href').startsWith('#'));
+  const sections = navAnchors.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const setActive = () => {
+    const pos = window.scrollY + 110;
+    let current = sections[0]?.id;
+    sections.forEach(s => { if (s.offsetTop <= pos) current = s.id; });
+    navAnchors.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+  };
+  window.addEventListener('scroll', setActive, { passive: true });
+  setActive();
+
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
